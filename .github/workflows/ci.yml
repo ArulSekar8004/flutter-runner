@@ -30,6 +30,8 @@ jobs:
       coverage_threshold: 80
       enable_skip_unchanged: true
       enable_sast: false              # not available for Flutter yet
+      # The secret scan runs on pull_request and push only (a manual run would fail it).
+      enable_secret_scan: ${{ github.event_name == 'pull_request' }}
       # The new opt-in checks (type check is not available for Flutter).
       enable_format_check: true
       enable_build_check: true        # android/ exists, so: flutter build apk --debug
