@@ -1,0 +1,49 @@
+# Test consumer for github-action-runner's Flutter support (v1.6.0-rc.1).
+# Pinned to the pre-release tag, not @v1, so it tests exactly that release.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]   # 'edited' re-runs the PR title check
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:            # all four are required, even for checks that are off
+  contents: read
+  security-events: write
+  actions: read
+  pull-requests: write
+
+jobs:
+  pr-checks:
+    name: PR
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    uses: DevAnsh-Digital-Solutions/github-action-runner/.github/workflows/central-ci.yml@v1.6.0-rc.1
+    with:
+      language: flutter
+      flutter_version: '3.47.3'
+      coverage_threshold: 80
+      enable_skip_unchanged: true
+      enable_sast: false              # not available for Flutter yet
+      # The new opt-in checks (type check is not available for Flutter).
+      enable_format_check: true
+      enable_build_check: true        # android/ exists, so: flutter build apk --debug
+      enable_image_scan: true
+      enable_pr_title_check: true
+
+  after-merge-secret-scan:
+    name: After merge
+    if: github.event_name == 'push'
+    uses: DevAnsh-Digital-Solutions/github-action-runner/.github/workflows/central-ci.yml@v1.6.0-rc.1
+    with:
+      language: flutter
+      enable_lint: false
+      enable_unit_test: false
+      enable_coverage: false
+      enable_dependency_scan: false
+      enable_secret_scan: true
