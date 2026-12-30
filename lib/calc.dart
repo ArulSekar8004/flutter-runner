@@ -10,3 +10,5 @@ int discounted(int price, int percent) {
   }
   return (price * (100 - percent) / 100).round();
 }
+
+int multiply(int a, int b) => a * b;
